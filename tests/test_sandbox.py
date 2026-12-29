@@ -64,3 +64,15 @@ def test_extract_code_takes_last_block_and_ignores_reasoning():
 def test_extract_code_accepts_other_fence_labels():
     assert extract_code("```python3\ndef solve(instance):\n    return {}\n```") is not None
     assert extract_code("```\ndef solve(instance):\n    return {}\n```") is not None
+
+
+def test_extract_code_unclosed_and_think_only():
+    # unclosed fence
+    assert extract_code("```python\ndef solve(instance):\n    return {'v': 1}\n") is None
+
+    # code only inside <think>
+    think_only = "<think>\n```python\ndef solve(instance):\n    return {}\n```\n</think>\ndone"
+    assert extract_code(think_only) is None
+
+    bare = "def solve(instance):\n    return {'v': 1}"
+    assert extract_code(bare) == bare
