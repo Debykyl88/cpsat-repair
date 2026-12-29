@@ -8,6 +8,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import re
 from pathlib import Path
 
 import matplotlib
@@ -42,8 +43,17 @@ def pct(k: int, n: int, ci: bool = True) -> str:
 
 
 def md_table(headers: list[str], rows: list[list]) -> str:
-    out = ["| " + " | ".join(headers) + " |", "|" + "|".join("---" for _ in headers) + "|"]
-    out += ["| " + " | ".join(str(c) for c in r) + " |" for r in rows]
+    def cell(value: object) -> str:
+        text = str(value).replace("\r\n", "\n").replace("\r", "\n")
+        # Keep literal backslashes from escaping the pipe escape or the <br> tag.
+        text = re.sub(r"(?<!\\)(\\+)(?=[|\n])", r"\1\1", text)
+        return text.replace("|", r"\|").replace("\n", "<br>")
+
+    def row(values: list) -> str:
+        return "| " + " | ".join(cell(value) for value in values) + " |"
+
+    out = [row(headers), "|" + "|".join("---" for _ in headers) + "|"]
+    out.extend(row(values) for values in rows)
     return "\n".join(out)
 
 
